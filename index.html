@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuqlama</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--text:#172033;--muted:#64748b;--line:#e5eaf2;--accent:#5b5ce2;--accent2:#8586ff;--good:#168653;--bad:#d34455;--shadow:0 14px 38px #26345b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;transition:.25s}
+body.dark{--bg:#101522;--card:#1b2435;--text:#edf2ff;--muted:#a7b2c7;--line:#303b50;--shadow:0 14px 38px #0004}
+header{background:linear-gradient(120deg,#4446c8,#7778f5);color:white;padding:24px max(20px,calc((100% - 1150px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:#ffffff25;display:grid;place-items:center;font-size:25px}.brand h1{margin:0;font-size:27px;letter-spacing:.3px}.brand p{margin:4px 0 0;color:#e5e6ff;font-size:13px}
+.actions{display:flex;gap:9px;align-items:center}.tool{border:1px solid #ffffff55;background:#ffffff18;color:white;padding:9px 12px;border-radius:11px;cursor:pointer;font-size:18px}.tool.active{background:white;color:#4547c9}
+main{max-width:1150px;margin:28px auto;padding:0 20px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:17px}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:25px;margin-top:7px}.stat small{color:var(--muted)}
+.panel{padding:22px;margin-bottom:18px}.panel h2{font-size:18px;margin:0 0 17px}.form-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:12px;align-items:end}.field label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px}.field input,.field select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none;font-size:14px}.field input:focus,.field select:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:11px;padding:12px 17px;background:var(--accent);color:white;font-weight:650;cursor:pointer;transition:.2s}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}.btn.secondary{background:var(--bg);border:1px solid var(--line);color:var(--text)}
+.table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.table-head h2{margin:0}.search{max-width:270px;width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-size:12px;font-weight:650}tbody tr:last-child td{border-bottom:0}.person{font-weight:700}.pill{display:inline-block;padding:6px 9px;border-radius:20px;font-size:12px;font-weight:650}.yes,.paid{background:#e2f7ec;color:#147849}.no,.debt{background:#ffeaec;color:#bb3445}.partial{background:#fff3d8;color:#98630b}.money{font-variant-numeric:tabular-nums;font-weight:650}.row-actions{display:flex;gap:6px}.mini{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:7px 9px;cursor:pointer}.delete{color:var(--bad)}.empty{text-align:center;color:var(--muted);padding:30px}.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr 1fr}.form-grid .wide{grid-column:1/-1}.form-grid button{width:100%}}
+@media(max-width:480px){header{padding:18px}.brand h1{font-size:23px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.panel{padding:15px}main{margin:18px auto;padding:0 12px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.actions{width:100%;justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">📋</div><div><h1>Yuqlama</h1><p id="subtitle">Davomat va oylik to‘lov nazorati</p></div></div>
+ <div class="actions">
+  <button class="tool active" onclick="setLang('uz')" title="O‘zbekcha">🇺🇿</button>
+  <button class="tool" onclick="setLang('ru')" title="Русский">🇷🇺</button>
+  <button class="tool" onclick="setLang('en')" title="English">🇬🇧</button>
+  <button class="tool" id="themeBtn" onclick="toggleTheme()" title="Dark / Light">🌙</button>
+ </div>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><span id="sPeople">Jami o‘quvchilar</span><strong id="totalPeople">0</strong><small id="sAll">Ro‘yxatda</small></div>
+  <div class="stat"><span id="sPresent">Bugun kelgan</span><strong id="totalPresent">0</strong><small id="sPresent2">Keldi</small></div>
+  <div class="stat"><span id="sAbsent">Bugun kelmagan</span><strong id="totalAbsent">0</strong><small id="sAbsent2">Kelmadi</small></div>
+  <div class="stat"><span id="sDebt">Jami qarzdorlik</span><strong id="totalDebt">0</strong><small id="sSum">So‘m</small></div>
+ </section>
+ <section class="panel">
+  <h2 id="formTitle">➕ O‘quvchi qo‘shish</h2>
+  <form id="studentForm" class="form-grid">
+   <div class="field wide"><label id="nameLabel" for="name">Ism familiya</label><input id="name" required maxlength="60" placeholder="Masalan: ALISHER"></div>
+   <div class="field"><label id="attendanceLabel" for="attendance">Davomat</label><select id="attendance" onchange="toggleReason()"><option value="kl">KL — Keldi</option><option value="km">KM — Kelmadi</option><option value="sb">SB — Sababli kelmadi</option></select></div>
+   <div class="field"><label id="reasonLabel" for="reason">Sababi (SB uchun)</label><input id="reason" maxlength="120" placeholder="Masalan: kasal"></div>
+   <div class="field"><label id="paymentLabel" for="payment">To‘lagan summa (so‘m)</label><input id="payment" type="number" min="0" max="250000" step="1000" value="0" required></div>
+   <button class="btn" id="addBtn" type="submit">Qo‘shish</button>
+  </form>
+  <div class="note" id="feeNote">Oylik to‘lov: <b>250 000 so‘m</b>. Qoldiq avtomatik hisoblanadi. Ma’lumotlar ushbu brauzerda saqlanadi.</div>
+ </section>
+ <section class="panel">
+  <div class="table-head"><h2 id="listTitle">📚 O‘quvchilar ro‘yxati</h2><input class="search" id="search" placeholder="🔎 Ism bo‘yicha qidirish..." oninput="render()"></div>
+  <div class="table-wrap"><table><thead><tr><th id="thName">ISM</th><th id="thAtt">DAVOMAT</th><th id="thPaid">TO‘LAGAN</th><th id="thDue">QOLDIQ</th><th id="thAction">AMALLAR</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty">Hozircha o‘quvchilar yo‘q. Birinchi o‘quvchini qo‘shing.</div></div>
+ </section>
+</main>
+<script>
+const FEE=250000;
+const starterNames=['ALISHER','AZIZA','BEKZOD','DILNOZA','JASUR','MADINA','MUHAMMAD','SEVARA','SHERZOD','MALIKA','ASADBEK','NIGORA','SARVAR','ZUHRA','ABDULLA','GULNOZA','ISLOM','LAYLO','TEMUR','MOHIRA','JAVOHIR','RAYHONA','SARDOR','SHAXNOZA','UMID','FERUZA','BOBUR','NILUFAR','DONIYOR','MUSLIMA'];
+let students=JSON.parse(localStorage.getItem('yuqlama_students')||'null');
+if(!students){students=starterNames.map((name,i)=>({id:Date.now()+i,name,attendance:'kl',payment:0,reason:''}));localStorage.setItem('yuqlama_students',JSON.stringify(students));}
+let lang='uz';
+const words={
+ uz:{subtitle:'Davomat va oylik to‘lov nazorati',people:'Jami o‘quvchilar',all:'Ro‘yxatda',present:'Bugun kelgan',present2:'Keldi',absent:'Bugun kelmagan',absent2:'Kelmadi',debt:'Jami qarzdorlik',sum:'So‘m',form:'➕ O‘quvchi qo‘shish',name:'Ism familiya',attendance:'Davomat',reason:'Sababi (SB uchun)',paid:'To‘lagan summa (so‘m)',yes:'KL — Keldi',no:'KM — Kelmadi',sb:'SB — Sababli kelmadi',reason:'Sababi (SB uchun)',add:'Qo‘shish',note:'Oylik to‘lov:',note2:'Qoldiq avtomatik hisoblanadi. Ma’lumotlar ushbu brauzerda saqlanadi.',list:'📚 O‘quvchilar ro‘yxati',search:'🔎 Ism bo‘yicha qidirish...',thName:'ISM',thAtt:'DAVOMAT',thPaid:'TO‘LAGAN',thDue:'QOLDIQ',thAction:'AMALLAR',empty:'Hozircha o‘quvchilar yo‘q. Birinchi o‘quvchini qo‘shing.',delete:'O‘chirish',edit:'Tahrirlash',confirm:'Bu o‘quvchini o‘chirasizmi?',invalid:'To‘lov 0 dan 250 000 so‘mgacha bo‘lishi kerak.',paidFull:'To‘liq to‘langan',paidPart:'Qisman to‘langan',unpaid:'To‘lanmagan'},
+ ru:{subtitle:'Контроль посещаемости и ежемесячной оплаты',people:'Всего учеников',all:'В списке',present:'Сегодня пришли',present2:'Пришли',absent:'Сегодня отсутствуют',absent2:'Отсутствуют',debt:'Общая задолженность',sum:'Сум',form:'➕ Добавить ученика',name:'Имя и фамилия',attendance:'Посещаемость',reason:'Причина (для SB)',paid:'Оплачено (сум)',yes:'KL — Пришёл',no:'KM — Не пришёл',sb:'SB — По уважительной причине',reason:'Причина (для SB)',add:'Добавить',note:'Ежемесячная оплата:',note2:'Остаток рассчитывается автоматически. Данные сохраняются в этом браузере.',list:'📚 Список учеников',search:'🔎 Поиск по имени...',thName:'ИМЯ',thAtt:'ПОСЕЩАЕМОСТЬ',thPaid:'ОПЛАЧЕНО',thDue:'ОСТАТОК',thAction:'ДЕЙСТВИЯ',empty:'Пока нет учеников. Добавьте первого ученика.',delete:'Удалить',edit:'Изменить',confirm:'Удалить этого ученика?',invalid:'Оплата должна быть от 0 до 250 000 сум.',paidFull:'Оплачено',paidPart:'Частично оплачено',unpaid:'Не оплачено'},
+ en:{subtitle:'Attendance and monthly payment tracker',people:'Total students',all:'In the list',present:'Present today',present2:'Present',absent:'Absent today',absent2:'Absent',debt:'Total outstanding',sum:'UZS',form:'➕ Add a student',name:'Full name',attendance:'Attendance',reason:'Reason (for SB)',paid:'Amount paid (UZS)',yes:'KL — Present',no:'KM — Absent',sb:'SB — Excused absence',reason:'Reason (for SB)',add:'Add',note:'Monthly fee:',note2:'Remaining balance is calculated automatically. Data is saved in this browser.',list:'📚 Student list',search:'🔎 Search by name...',thName:'NAME',thAtt:'ATTENDANCE',thPaid:'PAID',thDue:'BALANCE',thAction:'ACTIONS',empty:'No students yet. Add the first student.',delete:'Delete',edit:'Edit',confirm:'Delete this student?',invalid:'Payment must be between 0 and 250,000 UZS.',paidFull:'Fully paid',paidPart:'Partially paid',unpaid:'Unpaid'}
+};
+function money(n){return Number(n).toLocaleString('en-US')+' '+(lang==='en'?'UZS':'so‘m')}
+function setLang(l){lang=l;const w=words[l];document.documentElement.lang=l;
+const map={subtitle:'subtitle',sPeople:'people',sAll:'all',sPresent:'present',sPresent2:'present2',sAbsent:'absent',sAbsent2:'absent2',sDebt:'debt',sSum:'sum',formTitle:'form',nameLabel:'name',attendanceLabel:'attendance',reasonLabel:'reason',paymentLabel:'paid',addBtn:'add',listTitle:'list',thName:'thName',thAtt:'thAtt',thPaid:'thPaid',thDue:'thDue',thAction:'thAction',empty:'empty'};
+for(const [id,key] of Object.entries(map))document.getElementById(id).textContent=w[key];
+document.getElementById('search').placeholder=w.search;
+document.querySelector('#attendance option[value=yes]').textContent=w.yes;
+document.querySelector('#attendance option[value=km]').textContent=w.no;
+document.querySelector('#attendance option[value=kl]').textContent=w.yes;
+document.querySelector('#attendance option[value=sb]').textContent=w.sb;
+document.getElementById('reasonLabel').textContent=w.reason;
+toggleReason();
+document.getElementById('feeNote').innerHTML=w.note+' <b>250 000 '+(l==='en'?'UZS':'so‘m')+'</b>. '+w.note2;
+document.querySelectorAll('.actions .tool').forEach((b,i)=>b.classList.toggle('active',['uz','ru','en'][i]===l));
+render();}
+function toggleTheme(){document.body.classList.toggle('dark');document.getElementById('themeBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';localStorage.setItem('yuqlama_theme',document.body.classList.contains('dark')?'dark':'light')}
+if(localStorage.getItem('yuqlama_theme')==='dark'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='☀️'}
+document.getElementById('studentForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('name').value.trim();const payment=Number(document.getElementById('payment').value);if(!name)return;if(!Number.isFinite(payment)||payment<0||payment>FEE){alert(words[lang].invalid);return}
+students.push({id:Date.now()+Math.random(),name,attendance:document.getElementById('attendance').value,payment,reason:document.getElementById('reason').value.trim()});save();e.target.reset();document.getElementById('payment').value=0;document.getElementById('attendance').value='kl';document.getElementById('reason').value='';toggleReason();});
+function toggleReason(){const sb=document.getElementById('attendance').value==='sb';document.getElementById('reason').disabled=!sb;document.getElementById('reason').placeholder=sb?'Sababini kiriting':'Faqat SB tanlanganda';}
+function save(){localStorage.setItem('yuqlama_students',JSON.stringify(students));render()}
+function removeStudent(id){if(confirm(words[lang].confirm)){students=students.filter(s=>s.id!==id);save()}}
+function editStudent(id){const s=students.find(x=>x.id===id);if(!s)return;const name=prompt(words[lang].name,s.name);if(name===null)return;const amount=prompt(words[lang].paid,s.payment);if(amount===null)return;const p=Number(amount);if(!name.trim()||!Number.isFinite(p)||p<0||p>FEE){alert(words[lang].invalid);return}s.name=name.trim();s.payment=p;const att=prompt(words[lang].attendance+' (yes/no)',s.attendance);if(att!==null)s.attendance=att.toLowerCase()==='sb'?'sb':att.toLowerCase()==='km'?'km':'kl';save()}
+function render(){const w=words[lang];students.forEach(s=>{if(s.attendance==='yes')s.attendance='kl';if(s.attendance==='no')s.attendance='km';if(!s.reason)s.reason='';});const q=document.getElementById('search').value.toLowerCase();const filtered=students.filter(s=>s.name.toLowerCase().includes(q));document.getElementById('totalPeople').textContent=students.length;document.getElementById('totalPresent').textContent=students.filter(s=>s.attendance==='kl').length;document.getElementById('totalAbsent').textContent=students.filter(s=>s.attendance==='km'||s.attendance==='sb').length;document.getElementById('totalDebt').textContent=money(students.reduce((a,s)=>a+Math.max(0,FEE-s.payment),0));document.getElementById('rows').innerHTML=filtered.map(s=>{const due=Math.max(0,FEE-s.payment);const status=s.payment>=FEE?w.paidFull:s.payment>0?w.paidPart:w.unpaid;const cls=s.payment>=FEE?'paid':s.payment>0?'partial':'debt';return `<tr><td class="person">${escapeHtml(s.name)}</td><td><span class="pill ${s.attendance==='kl'?'yes':s.attendance==='km'?'no':'partial'}">${s.attendance==='kl'?'KL':s.attendance==='km'?'KM':'SB'+(s.reason?' — '+escapeHtml(s.reason):'')}</span></td><td class="money">${money(s.payment)}</td><td><span class="pill ${cls}">${money(due)} · ${status}</span></td><td><div class="row-actions"><button class="mini" onclick="editStudent(${s.id})">✏️</button><button class="mini delete" onclick="removeStudent(${s.id})">🗑️</button></div></td></tr>`}).join('');document.getElementById('empty').style.display=filtered.length?'none':'block'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+setLang('uz');toggleReason();
+</script>
+</body>
+</html>
